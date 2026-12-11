@@ -43,9 +43,13 @@
  * Teragrep, the applicable Commercial License may apply to this file if you as
  * a licensee so wish it.
  */
-import {Component, computed, input} from '@angular/core';
+import {Component, computed, inject, OnInit} from '@angular/core';
 import {webAppRoot} from '../../../objects/webAppRoot/webAppRootImpl';
 import {RenderNodeRootView} from '../renderNodeRoot/renderNodeRootView';
+import {PermissionsServiceImpl} from '../rbac/permissions/permissionsServiceImpl';
+import {NotebookURLImpl} from '../../../objects/notebookUrl/notebookURLImpl';
+import {AuthenticationServiceImpl} from '../../../shared/services/authenticationServiceImpl';
+import {AuthenticationService} from '../../../shared/services/authenticationService';
 
 @Component({
   selector: 'web-app-view-port',
@@ -53,10 +57,17 @@ import {RenderNodeRootView} from '../renderNodeRoot/renderNodeRootView';
     RenderNodeRootView
   ],
   template: `
-    <render-node-host [renderNode]="renderNode()" [containerId]="containerId()"></render-node-host>
+    <render-node-host [renderNode]="renderNode()"></render-node-host>
   `
 })
-export class WebAppViewPort {
-  containerId= input.required<string>();
+export class WebAppViewPort implements OnInit {
   protected renderNode = computed(() => webAppRoot.print()());
+  private readonly _permissionsService = inject(PermissionsServiceImpl);
+  private _authenticationService:AuthenticationService = inject(AuthenticationServiceImpl);
+
+  async ngOnInit():Promise<void> {
+    const principal = this._authenticationService.authentication().ticket().principal;
+    const notebookId = new NotebookURLImpl(window.location).notebookId();
+    await this._permissionsService.requestPermissions(notebookId, principal);
+  }
 }
