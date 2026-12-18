@@ -55,9 +55,14 @@ import NoteEvent from '../serverEventFakes/events/noteEvent';
 import NotesInfoEvent from '../serverEventFakes/events/notesInfoEvent';
 import ParagraphOutputRequestEvent from '../serverEventFakes/events/paragraphOutputRequestEvent';
 import PingEvent from '../serverEventFakes/events/pingEvent';
-import RunParagraphEvent from '../serverEventFakes/events/runParagraphEvent';
 import {FileService} from '../services/fileService/fileService';
 import {WebSocketResponse} from '../../src/app/objects/webSocket/response/webSocketResponse';
+import {RemoveParagraphEvent} from '../serverEventFakes/events/removeParagraphEvent';
+import {StartExecutionEvent} from '../serverEventFakes/events/execution/startExecutionEvent';
+import {EditorTextEvent} from '../serverEventFakes/events/editor/editorTextEvent';
+import {ParagraphTitleEvent} from '../serverEventFakes/events/paragraph/paragraphTitleEvent';
+import {CopyParagraphEvent} from '../serverEventFakes/events/paragraph/copyParagraphEvent';
+import {NoteUpdateEvent} from '../serverEventFakes/events/notebook/noteUpdateEvent';
 
 export class FakeServerEventsImpl implements FakeServerEvents {
   private readonly _fakeServerEvents: Map<string, ServerEventFake>;
@@ -73,7 +78,12 @@ export class FakeServerEventsImpl implements FakeServerEvents {
       new NotesInfoEvent(webSocket, noteService),
       new ParagraphOutputRequestEvent(webSocket),
       new PingEvent(webSocket),
-      new RunParagraphEvent(webSocket, noteService),
+      new RemoveParagraphEvent(webSocket, noteService),
+      new StartExecutionEvent(webSocket, noteService),
+      new EditorTextEvent(noteService),
+      new ParagraphTitleEvent(webSocket, noteService),
+      new CopyParagraphEvent(webSocket, noteService),
+      new NoteUpdateEvent(webSocket)
     ];
     this._fakeServerEvents = new Map(
       fakeServerEventsArray.map((event: ServerEventFake) => [event.eventId(), event])
