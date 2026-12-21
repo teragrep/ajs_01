@@ -46,19 +46,27 @@
 import {Component, input} from '@angular/core';
 import {RenderNode} from '../../../objects/rendering/renderNode/renderNode';
 import {RenderNodeRootView} from '../renderNodeRoot/renderNodeRootView';
+import {InsertParagraphView} from './insertParagraph/insertParagraphView';
+import {RenderWithPermissionsDirective} from '../rbac/renderWithPermissions/renderWithPermission';
 
 @Component({
   selector: 'paragraph-collection',
   imports: [
-    RenderNodeRootView
+    RenderNodeRootView,
+    InsertParagraphView,
+    RenderWithPermissionsDirective,
   ],
   template: `
-    @for(paragraph of paragraphs(); track $index){
-      <render-node-host [renderNode]="paragraph" [containerId]="containerId()"></render-node-host>
+    @let paragraphsSize = paragraphs().length;
+    @for(paragraph of paragraphs(); track paragraph.id){
+      @let index = $index+1;
+      <insert-paragraph *renderWithPermissions="['writers', 'owners']" [addParagraphCallback]="addParagraphCallback()" [index]="index"></insert-paragraph>
+      <render-node-host [renderNode]="paragraph.renderNode"></render-node-host>
     }
+    <insert-paragraph *renderWithPermissions="['writers', 'owners']" [addParagraphCallback]="addParagraphCallback()" [index]="paragraphsSize+1"></insert-paragraph>
   `
 })
 export class ParagraphCollectionView {
-  paragraphs = input.required<RenderNode[]>();
-  containerId = input.required<string>();
+  paragraphs = input.required<{id:string, renderNode:RenderNode}[]>();
+  addParagraphCallback = input.required<(index:number) => void>();
 }
