@@ -43,30 +43,27 @@
  * Teragrep, the applicable Commercial License may apply to this file if you as
  * a licensee so wish it.
  */
-import {render, screen} from '@testing-library/angular';
-import { EditorComponent } from './editor.component';
-import {createAngularTestingModule} from '@angular/upgrade/static/testing';
-import {WebsocketMessageService} from '../shared/components/websocket/websocket-message.service';
-import {WsMessageListenerImpl} from '../shared/components/websocket/wsMessageListenerImpl';
+import ace from 'ace-builds';
+import {LanguageCompleter} from './languageCompleter/languageCompleter';
+import {AutoCompletionsRule} from './autoCompletionsRule';
 
-describe('EditorImpl', () => {
-  beforeEach(async () => {
-    await render(EditorComponent, {
-      imports: [
-        createAngularTestingModule(['zeppelinWebApp']),
-      ],
-      providers: [
-        { provide: WebsocketMessageService, useValue: {} },
-        { provide: WsMessageListenerImpl, useValue: {} }
-      ],
-      inputs:{
-        editorId:'editorId',
-      }
-    });
-  });
+export class AutoCompletionsRuleImpl implements AutoCompletionsRule {
+  private readonly _languageCompleter:LanguageCompleter;
 
-  test('It should render', async () => {
-    const element = screen.getByRole('textbox');
-    expect(element).toBeTruthy();
-  });
-});
+  constructor(languageCompleter:LanguageCompleter) {
+    this._languageCompleter = languageCompleter;
+  }
+
+  response(json: object): void {
+    this._languageCompleter.response(json);
+  }
+
+  applyTo(editor: ace.Ace.Editor): void {
+    editor.setOption('enableBasicAutocompletion', true);
+    const langTools = ace.require('ace/ext/language_tools');
+    const keyWordCompleter = langTools.keyWordCompleter;
+    const snippetCompleter = langTools.snippetCompleter;
+    const textCompleter = langTools.textCompleter;
+    editor.completers = [this._languageCompleter, keyWordCompleter, snippetCompleter, textCompleter];
+  }
+}

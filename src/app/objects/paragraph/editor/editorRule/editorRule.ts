@@ -43,33 +43,11 @@
  * Teragrep, the applicable Commercial License may apply to this file if you as
  * a licensee so wish it.
  */
-import {ConfiguredEditor} from './configuredEditor';
-import ace from 'ace-builds';
+import {Ace} from 'ace-builds';
 
-export class ConfiguredEditorImpl implements ConfiguredEditor {
-  private readonly _editor: ace.Ace.Editor;
-
-  constructor(editor: ace.Ace.Editor) {
-    this._editor = editor;
-  }
-
-  lineNumbers(value: boolean): void {
-    this._editor.renderer.setShowGutter(value);
-  }
-
-  readonly(value: boolean): void {
-    this._editor.setReadOnly(value);
-    if(value){
-      this._editor.setStyle('paragraph-disable');
-    }
-    else{
-      this._editor.setStyle('paragraph-disable', false);
-    }
-  }
-
-  setFontSize(value: number): void {
-    this._editor.setOptions({
-      fontSize: value,
-    });
-  }
+/**
+ * Editor rule is a behavior, to which Ace.Editor can be configured to.
+ */
+export interface EditorRule {
+  applyTo(editor:Ace.Editor):void;
 }

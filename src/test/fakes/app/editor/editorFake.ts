@@ -43,44 +43,23 @@
  * Teragrep, the applicable Commercial License may apply to this file if you as
  * a licensee so wish it.
  */
-import {WsMessageListenerImpl} from './wsMessageListenerImpl';
+import {Editor} from '../../../../app/objects/paragraph/editor/editor';
+import {signal, Signal} from '@angular/core';
+import {RenderNode} from '../../../../app/objects/rendering/renderNode/renderNode';
+import {RenderNodeFake} from '../renderNode/renderNodeFake';
 
-describe('wsMessageListener service test', () => {
-  let listenerService;
-  let rootscope;
-  let $timeout;
-  const fakeData = 'foo bar';
+export class EditorFake implements Editor {
+  private readonly _printSignal:Signal<RenderNode>;
 
-  beforeEach(angular.mock.inject(function(_wsMessageListener_, _$rootScope_, _$timeout_){
-    listenerService = _wsMessageListener_;
-    rootscope = _$rootScope_;
-    $timeout = _$timeout_;
-  }));
+  constructor() {
+    this._printSignal = signal(new RenderNodeFake());
+  }
 
-  it('Should initialize', function() {
-    expect(listenerService).toBeInstanceOf(WsMessageListenerImpl);
-  });
+  print(): Signal<RenderNode> {
+    return this._printSignal;
+  }
 
-  it('Expect message EDITOR_SETTINGS', async function() {
-    const result = listenerService.expectMessage('EDITOR_SETTINGS');
-    rootscope.$broadcast('editorSetting', fakeData);
-    await expectAsync(result).toBeResolvedTo(fakeData);
-  });
+  request(json: object): void {}
 
-  it('Expect message COMPLETION_LIST', async function() {
-    const result = listenerService.expectMessage('COMPLETION_LIST');
-    rootscope.$broadcast('completionList', fakeData);
-    await expectAsync(result).toBeResolvedTo(fakeData);
-  });
-
-  it('Should throw error when not using hard-coded variables', function() {
-    expect(() => listenerService.expectMessage('NOT_HARD_CODED'))
-      .toThrow(new Error('Operation not defined: NOT_HARD_CODED'));
-  });
-
-  it('Should reject after timeout', async function() {
-    const result = listenerService.expectMessage('COMPLETION_LIST');
-    $timeout.flush();
-    await expectAsync(result).toBeRejectedWith('Message for COMPLETION_LIST rejected after timeout 1000ms.');
-  });
-});
+  response(json: object): void {}
+}

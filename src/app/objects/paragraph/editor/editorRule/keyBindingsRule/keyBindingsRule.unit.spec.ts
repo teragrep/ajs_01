@@ -43,8 +43,41 @@
  * Teragrep, the applicable Commercial License may apply to this file if you as
  * a licensee so wish it.
  */
-export interface Editor {
-  set fontSize(value: number);
-  set showGutter(value:boolean);
-  set disableEdit(value:boolean);
-}
+import ace from 'ace-builds';
+import {KeyBindingsRule} from './keyBindingsRule';
+import {Requestable} from '../../../../channel/requestable';
+import {FakeChannel} from '../../../../channel/fakeChannel';
+
+describe('KeyBindingsRule unit test', () => {
+  const requestable:Requestable = new FakeChannel();
+  const keyBindingsRule = new KeyBindingsRule(requestable);
+  const editor = ace.edit(document.createElement('div'));
+  keyBindingsRule.applyTo(editor);
+
+  it('Should have key bindings', () => {
+    expect(editor.commands.commandKeyBinding['tab'][1]).toBe('startAutocomplete');
+    expect(editor.commands.commandKeyBinding['ctrl-space']).toBeUndefined();
+  });
+
+  it('Should have custom key binding for running paragraph', () => {
+    const aceTextArea = editor.textInput.getElement();
+    const requestSpy = vi.spyOn(requestable, 'request');
+    aceTextArea.dispatchEvent(new KeyboardEvent('keydown', {
+      key: 'Enter',
+      code: 'Enter',
+      keyCode: 13, // Ace editor seems to rely on keyCode
+      shiftKey: true,
+      bubbles: true
+    }));
+    const expectedRequest = {
+      op:'RUN_PARAGRAPH',
+      data: {
+        paragraph: '',
+        config: {},
+        params: {},
+      },
+    };
+    expect(requestSpy).toHaveBeenCalledExactlyOnceWith(expectedRequest);
+  });
+
+});

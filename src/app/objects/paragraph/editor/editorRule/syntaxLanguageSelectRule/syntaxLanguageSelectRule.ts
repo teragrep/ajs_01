@@ -43,9 +43,11 @@
  * Teragrep, the applicable Commercial License may apply to this file if you as
  * a licensee so wish it.
  */
-import ace from 'ace-builds';
+import {EditorRule} from '../editorRule';
+import {Respondable} from '../../../../channel/respondable';
 
-export interface EditorCompletions {
-  language(editorLanguage: string): Promise<string>;
-  remoteCompleter(queryText:string): Promise<ace.Ace.Completer>;
-}
+/**
+ * SyntaxLanguageSelectRule configures Ace.Editor to send automatic syntax language support requests
+ * when editor text is changed.
+ */
+export interface SyntaxLanguageSelectRule extends EditorRule, Respondable {}

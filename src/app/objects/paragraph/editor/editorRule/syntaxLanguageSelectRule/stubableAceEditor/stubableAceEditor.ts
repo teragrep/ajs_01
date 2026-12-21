@@ -43,8 +43,7 @@
  * Teragrep, the applicable Commercial License may apply to this file if you as
  * a licensee so wish it.
  */
-import {ConfiguredEditor} from './configuredEditor';
+import {Ace} from 'ace-builds';
+import Stubable from '../../../../../../shared/interfaces/stubable';
 
-export interface DefaultConfiguration {
-  apply(): ConfiguredEditor;
-}
+export interface StubableAceEditor extends Stubable, Pick<Ace.Editor, 'getSession'>{}

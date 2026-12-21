@@ -43,46 +43,38 @@
  * Teragrep, the applicable Commercial License may apply to this file if you as
  * a licensee so wish it.
  */
-import angular from 'angular';
-import {WsMessageListener} from './wsMessageListener';
+import {EditorRule} from '../editorRule';
+import {Ace} from 'ace-builds';
+import {Requestable} from '../../../../channel/requestable';
 
-export class WsMessageListenerImpl implements WsMessageListener {
-  private readonly $rootScope: angular.IScope;
-  private readonly $timeout: angular.ITimeoutService;
-  private readonly _messages = [
-    {op:'EDITOR_SETTINGS', eventName: 'editorSetting'},
-    {op:'COMPLETION_LIST', eventName: 'completionList'},
-  ];
+export class KeyBindingsRule implements EditorRule {
+  private readonly _requestable:Requestable;
 
-  constructor($rootScope: angular.IScope, $timeout: angular.ITimeoutService){
-    this.$rootScope = $rootScope;
-    this.$timeout = $timeout;
+  constructor(requestable:Requestable) {
+    this._requestable = requestable;
   }
 
-  private filter(name:string): string {
-    const message =  this._messages.find(msg => msg.op === name);
-    if(!message){
-      throw new Error(`Operation not defined: ${name}`);
-    }
-    return message.eventName;
-  };
+  applyTo(editor: Ace.Editor): void {
+    editor.commands.bindKey('tab', 'startAutocomplete');
+    editor.commands.bindKey('ctrl-space', null);
 
-  expectMessage(operation:string){
-    const expectedEvent = this.filter(operation);
-    const timeout = 1000;
-    return new Promise<object>((resolve, reject) => {
-      const delay = this.$timeout(function () {
-        const errorMessage = `Message for ${operation} rejected after timeout ${timeout}ms.`;
-        console.error(errorMessage);
-        reject(errorMessage);
-      }, timeout);
-
-      this.$rootScope.$on(expectedEvent, (event, data) => {
-        this.$timeout.cancel(delay);
-        resolve(data);
-      });
+    const requestable = this._requestable;
+    editor.commands.addCommand({
+      name: 'Run paragraph',
+      bindKey: {
+        win: 'Shift-Enter',
+        mac: 'Shift-Enter'
+      },
+      exec: function() {
+        requestable.request({
+          op:'RUN_PARAGRAPH',
+          data: {
+            paragraph: editor.getValue(),
+            config: {},
+            params: {},
+          },
+        });
+      }
     });
   }
 }
-
-angular.module('zeppelinWebApp').service('wsMessageListener', ['$rootScope', '$timeout',  WsMessageListenerImpl]);
